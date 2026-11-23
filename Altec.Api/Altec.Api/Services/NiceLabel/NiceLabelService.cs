@@ -15,6 +15,21 @@ public class NicelabelService : INiceLabelService
         _httpClient = httpClient;
     }
 
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+    {
+        var response = await _httpClient.SendAsync(request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            var statusCode = response.StatusCode;
+            response.Dispose(); 
+            throw new UpstreamServiceException(statusCode, request.RequestUri?.ToString() ?? "", body);           
+        }
+        
+        return response;
+    }
+
     public async Task<IReadOnlyList<string>> GetVariables(IFormFile labelFile) 
     {
         var fileStream = labelFile.OpenReadStream();
