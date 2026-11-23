@@ -17,8 +17,18 @@ public class NicelabelService : INiceLabelService
 
     private async Task<HttpResponseMessage> SendAsyncThrowWhenError(HttpRequestMessage request)
     {
-        var response = await _httpClient.SendAsync(request);
-
+        HttpResponseMessage response;
+        
+        try
+        {
+            response = await _httpClient.SendAsync(request);
+    
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(ex.Message);
+        }
+        
         if (!response.IsSuccessStatusCode)
         {
             var body = await response.Content.ReadAsStringAsync();
