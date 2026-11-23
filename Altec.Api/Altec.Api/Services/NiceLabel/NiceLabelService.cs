@@ -15,7 +15,7 @@ public class NicelabelService : INiceLabelService
         _httpClient = httpClient;
     }
 
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+    private async Task<HttpResponseMessage> SendAsyncThrowWhenError(HttpRequestMessage request)
     {
         var response = await _httpClient.SendAsync(request);
 
@@ -40,10 +40,9 @@ public class NicelabelService : INiceLabelService
             Content = streamContent
         };
 
-        var response = await _httpClient.SendAsync(request);
-        response.EnsureSuccessStatusCode();
-
+        var response = await SendAsyncThrowWhenError(request);
         var result = await response.Content.ReadFromJsonAsync<List<string>>();
+
         return result!.AsReadOnly();
     }
 
@@ -67,8 +66,7 @@ public class NicelabelService : INiceLabelService
             Content = content
         };
 
-        var response = await _httpClient.SendAsync(request);
-        response.EnsureSuccessStatusCode();
+        await SendAsyncThrowWhenError(request);
     }
 
     public async Task<byte[]> GetLabelPreview(IFormFile labelFile, int width, int height)
@@ -88,19 +86,16 @@ public class NicelabelService : INiceLabelService
             Content = content
         };
 
-        var response = await _httpClient.SendAsync(request);
-        response.EnsureSuccessStatusCode();
-
+        var response = await SendAsyncThrowWhenError(request);
         var result = await response.Content.ReadAsByteArrayAsync();
+
         return result;
     }
 
     public async Task<List<Printer>> GetPrinters()
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/nicelabel/printers");
-        var response = await _httpClient.SendAsync(request);
-
-        response.EnsureSuccessStatusCode();
+        var response = await SendAsyncThrowWhenError(request);
 
         var result = await response.Content.ReadFromJsonAsync<List<Printer>>() 
                     ?? throw new InvalidOperationException("Failed to deserialize printers response");
@@ -177,16 +172,12 @@ public class NicelabelService : INiceLabelService
         foreach (var (name, value) in textParts)
             content.Add(new StringContent(value), name);
 
-        var response = await _httpClient.PostAsync(endpoint, content);
-        if (!response.IsSuccessStatusCode)
+        var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
-            var body = await response.Content.ReadAsStringAsync();
-            var statusCode = response.StatusCode;
-            response.Dispose(); 
-            throw new UpstreamServiceException(statusCode, endpoint, body);           
-        }
-        
-        return response;
+            Content = content
+        };
+
+        return await SendAsyncThrowWhenError(request);
     }
 
     public async Task<NiceLabelLabel> GetLabelDetails(IFormFile label)
@@ -197,15 +188,12 @@ public class NicelabelService : INiceLabelService
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/nicelabel/getLabelDetails")
         {
             Content = new MultipartFormDataContent
-                    {
-                        { streamContent, "label" },
-                    }
+            {
+                { streamContent, "label" },
+            }
         };
 
-        var response = await _httpClient.SendAsync(request);
-
-        response.EnsureSuccessStatusCode();
-
+        var response = await SendAsyncThrowWhenError(request);
         var result = await response.Content.ReadFromJsonAsync<NiceLabelLabel>() 
                     ?? throw new InvalidOperationException("Unable to parse NiceLabel label");
 
