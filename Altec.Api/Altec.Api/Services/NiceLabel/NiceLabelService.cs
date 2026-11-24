@@ -1,7 +1,10 @@
+using System.Diagnostics;
+using System.Net.Sockets;
 using System.Text.Json;
 using Altec.Api.Exceptions;
 using Altec.Api.Record.NiceLabel;
 using Altec.Api.Record.Printers;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Altec.Api.Services.NiceLabel;
 
@@ -24,9 +27,13 @@ public class NicelabelService : INiceLabelService
             response = await _httpClient.SendAsync(request);
     
         }
-        catch (Exception ex)
+        catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException)
         {
-            throw new Exception(ex.Message);
+            throw new UpstreamServiceTimeoutException(request.RequestUri.ToString(), ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new UpstreamServiceUnreachableException(request.RequestUri.ToString(), ex);
         }
         
         if (!response.IsSuccessStatusCode)
