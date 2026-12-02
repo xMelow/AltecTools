@@ -10,7 +10,7 @@ public class NiceLabelController : ControllerBase
     private readonly INiceLabelService _niceLabelService;
 
     public NiceLabelController(INiceLabelService niceLabelClient)
-    {
+    {   
         _niceLabelService = niceLabelClient;
     }
 

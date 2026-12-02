@@ -1,10 +1,7 @@
-using System.Diagnostics;
-using System.Net.Sockets;
 using System.Text.Json;
 using Altec.Api.Exceptions;
 using Altec.Api.Record.NiceLabel;
 using Altec.Api.Record.Printers;
-using Microsoft.AspNetCore.Components.Web;
 
 namespace Altec.Api.Services.NiceLabel;
 
@@ -25,7 +22,6 @@ public class NicelabelService : INiceLabelService
         try
         {
             response = await _httpClient.SendAsync(request);
-    
         }
         catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException)
         {
@@ -57,7 +53,7 @@ public class NicelabelService : INiceLabelService
             Content = streamContent
         };
 
-        var response = await SendAsyncThrowWhenError(request);
+        using var response = await SendAsyncThrowWhenError(request);
         var result = await response.Content.ReadFromJsonAsync<List<string>>();
 
         return result!.AsReadOnly();
@@ -83,7 +79,7 @@ public class NicelabelService : INiceLabelService
             Content = content
         };
 
-        await SendAsyncThrowWhenError(request);
+        using var response = await SendAsyncThrowWhenError(request);
     }
 
     public async Task<byte[]> GetLabelPreview(IFormFile labelFile, int width, int height)
@@ -103,7 +99,7 @@ public class NicelabelService : INiceLabelService
             Content = content
         };
 
-        var response = await SendAsyncThrowWhenError(request);
+        using var response = await SendAsyncThrowWhenError(request);
         var result = await response.Content.ReadAsByteArrayAsync();
 
         return result;
@@ -112,7 +108,7 @@ public class NicelabelService : INiceLabelService
     public async Task<List<Printer>> GetPrinters()
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/nicelabel/printers");
-        var response = await SendAsyncThrowWhenError(request);
+        using var response = await SendAsyncThrowWhenError(request);
 
         var result = await response.Content.ReadFromJsonAsync<List<Printer>>() 
                     ?? throw new InvalidOperationException("Failed to deserialize printers response");
@@ -210,7 +206,7 @@ public class NicelabelService : INiceLabelService
             }
         };
 
-        var response = await SendAsyncThrowWhenError(request);
+        using var response = await SendAsyncThrowWhenError(request);
         var result = await response.Content.ReadFromJsonAsync<NiceLabelLabel>() 
                     ?? throw new InvalidOperationException("Unable to parse NiceLabel label");
 
