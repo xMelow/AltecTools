@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Altec.Api.Validation;
 
 public class FileNotEmpty : ValidationAttribute
 {
