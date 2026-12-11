@@ -1,4 +1,5 @@
-﻿using Altec.Api.Services.NiceLabel;
+﻿using System.ComponentModel.DataAnnotations;
+using Altec.Api.Services.NiceLabel;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Altec.Api.Controllers;
@@ -15,29 +16,22 @@ public class NiceLabelController : ControllerBase
     }
 
     [HttpPost("variables")]
-    public async Task<IActionResult> Variables(IFormFile label)
+    public async Task<IActionResult> Variables([Required] IFormFile label)
     {
-        if (label == null || label.Length == 0) return BadRequest("Label can't be empty");
-
         var variables = await _niceLabelService.GetVariables(label);
         return Ok(variables);
     }
     
     [HttpPost("print")]
-    public async Task<IActionResult> Print(IFormFile label, [FromForm] int quantity, [FromForm] string? printerName)
+    public async Task<IActionResult> Print([Required] IFormFile label, [Range(1, int.MaxValue)] [FromForm] int quantity, [FromForm] string? printerName)
     {
-        if (label == null || label.Length == 0) return BadRequest("Label file needs to be present");
-        if (quantity == 0) return BadRequest("Quantity must be higher then zero");
-        
         await _niceLabelService.PrintLabel(label, quantity, printerName);
         return Ok("Printing label...");
     }
 
     [HttpPost("labelPreview")]
-    public async Task<IActionResult> LabelPreview(IFormFile label, [FromForm] int width, [FromForm] int height)
+    public async Task<IActionResult> LabelPreview(IFormFile label, [Range(1, int.MaxValue)] [FromForm] int width, [Range(1, int.MaxValue)] [FromForm] int height)
     {
-        if (width <= 0 || height <= 0) return BadRequest("Width and height must be greater then 0");
-
         var previewBytes = await _niceLabelService.GetLabelPreview(label, width, height);
         return Ok(previewBytes);
     }
@@ -50,10 +44,8 @@ public class NiceLabelController : ControllerBase
     }
 
     [HttpPost("labelDetails")]
-    public async Task<IActionResult> GetLabelDetails(IFormFile label)
+    public async Task<IActionResult> GetLabelDetails([Required] IFormFile label)
     {
-        if (label == null || label.Length == 0) return BadRequest("Label file needs to be present");
-
         var data = await _niceLabelService.GetLabelDetails(label);
         return Ok(data);
     }
