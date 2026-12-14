@@ -13,7 +13,7 @@ public class PrinterController : ControllerBase
 
     public PrinterController(IPrinterService printerService)
     {
-        _printerService = printerService; 
+        _printerService = printerService;
     }
 
     [HttpGet("discover")]
@@ -40,8 +40,6 @@ public class PrinterController : ControllerBase
     [HttpPost("file/{address}")]
     public async Task<IActionResult> SendFile(string address, [FromForm] List<IFormFile> files, [FromForm] List<string> fileNames, [FromForm] List<string> memories, [FromQuery] PrinterConnectionType connectionType)
     {   
-        if (address == null) return BadRequest("Address must be present");
-    
         var fileBundle = new List<PrinterFile>();
 
         for (int i = 0; i < files.Count; i++)
