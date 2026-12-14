@@ -152,7 +152,7 @@ export default function RmaSystem() {
             problem2: problem2,
             place: place,
             serienummer: serienummer,
-            warrenty: warrenty
+            warranty: warrenty
         }))
     }
 

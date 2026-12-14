@@ -59,41 +59,8 @@ public class AutomationController(IAutomationService automationService) : Contro
     }
 
     [HttpPost("generatePdf")]
-    public async Task<IActionResult> GeneratePDF(
-        [FromForm] string language,
-        [FromForm] string ticketNumber,
-        [FromForm] string company,
-        [FromForm] string contactPerson,
-        [FromForm] string contactPersonPrefix,
-        [FromForm] List<string> dontSendItems,
-        [FromForm] string? overige,
-        [FromForm] bool multiplePrinters,
-        [FromForm] string model,
-        [FromForm] string street,
-        [FromForm] string problem1,
-        [FromForm] string? problem2,
-        [FromForm] string place,
-        [FromForm] string serieNumber,
-        [FromForm] string warrenty
-    ) {
-
-        var data = new RmaLabelData(
-            Language: language,
-            TicketNumber: ticketNumber,
-            Company: company,
-            ContactPerson: contactPerson,
-            ContactPersonPrefix: contactPersonPrefix,
-            DontSendItems: dontSendItems,
-            Overige: overige,
-            MultiplePrinters: multiplePrinters,
-            Model: model,
-            Street: street,
-            Problem1: problem1,
-            Problem2: problem2,
-            Place: place,
-            SerieNumber: serieNumber,
-            Warranty: warrenty);
-
+    public async Task<IActionResult> GeneratePDF([FromForm] RmaLabelData data) 
+    {
         await automationService.GeneratePDF(data);
         return Ok("PDF created");
     }
