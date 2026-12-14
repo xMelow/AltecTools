@@ -451,17 +451,39 @@ public class TsplRender
     private void DrawBmpCommand(TsplDrawCommand command, SKCanvas canvas, Dictionary<string, string> images)
     {
         RequireArguments(command, 2);
-        var filename = command.Arguments[2];
+        var imageName = command.Arguments[2];
         
-        if (!images.ContainsKey(filename)) return;
+        if (!images.TryGetValue(imageName, out var imageString)) return;
 
         var x = int.Parse(command.Arguments[0]);
         var y = int.Parse(command.Arguments[1]);
 
-        var imageBytes = Convert.FromBase64String(images[filename]);
-        var bitmap = SKBitmap.Decode(imageBytes);
-    
+        using var bitmap = DecodeImage(imageName, imageString);
+        
         canvas.DrawBitmap(bitmap, x, y);
+    }
+
+    private SKBitmap DecodeImage(string imageName, string image)
+    {
+        byte[] imageBytes;
+
+        try
+        {
+            imageBytes = Convert.FromBase64String(image);
+        }
+        catch (System.FormatException ex)
+        {
+            throw new InvalidInputException($"Unable to parse Base64 string from {imageName}", ex);
+        }
+
+        try
+        {
+            return SKBitmap.Decode(imageBytes);
+        }
+        catch (ArgumentNullException ex)
+        {
+            throw new InvalidInputException($"Unable to decode {imageName}", ex);
+        }
     }
 
     private void RequireArguments(TsplDrawCommand command, int highestIndex)

@@ -33,7 +33,11 @@ public class PrinterController(IPrinterService printerService) : ControllerBase
     [HttpPost("file/{address}")]
     public async Task<IActionResult> SendFile(string address, [FromForm] SendFileRequest sendFileRequest, [FromQuery] PrinterConnectionType connectionType)
     {   
-        var fileBundle = sendFileRequest.Files.Select((file, i) => new PrinterFile { FileName = sendFileRequest.FileNames[i], Memory = sendFileRequest.Memories[i], Stream = file.OpenReadStream() }).ToList();
+        var fileBundle = sendFileRequest.Files.Select((file, index) => new PrinterFile { 
+            FileName = sendFileRequest.FileNames[index], 
+            Memory = sendFileRequest.Memories[index], 
+            Stream = file.OpenReadStream() 
+        }).ToList();
 
         await printerService.SendFiles(connectionType, address, fileBundle);
         return Ok("Files send to printer");
