@@ -7,14 +7,8 @@ namespace Altec.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class NiceLabelController : ControllerBase
+public class NiceLabelController(INiceLabelService _niceLabelService) : ControllerBase
 {
-    private readonly INiceLabelService _niceLabelService;
-
-    public NiceLabelController(INiceLabelService niceLabelClient)
-    {   
-        _niceLabelService = niceLabelClient;
-    }
 
     [HttpPost("variables")]
     public async Task<IActionResult> Variables([Required, FileNotEmpty] IFormFile label)

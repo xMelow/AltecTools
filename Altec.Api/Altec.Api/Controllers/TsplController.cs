@@ -7,14 +7,8 @@ namespace Altec.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class TsplController : ControllerBase
+public class TsplController(ITsplService _tsplService) : ControllerBase
 {
-    private readonly ITsplService _tsplService;
-
-    public TsplController(ITsplService tsplService)
-    {
-        _tsplService = tsplService;
-    }
 
     [HttpPost("preview")]
     public IActionResult Preview([FromBody] TsplPreviewRequest request)
