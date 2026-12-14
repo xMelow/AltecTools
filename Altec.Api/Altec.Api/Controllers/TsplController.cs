@@ -26,7 +26,7 @@ public class TsplController(ITsplService tsplService) : ControllerBase
     [HttpPost("validate")]
     public IActionResult Validate([FromBody] TsplRequest request)
     {
-        var result = tsplService.Validate(request.Tspl);
-        return Ok(new TsplValidateResponse(result.IsValid, result.Error));
+        var (IsValid, Error) = tsplService.Validate(request.Tspl);
+        return Ok(new TsplValidateResponse(IsValid, Error));
     }
 }
