@@ -7,47 +7,35 @@ namespace Altec.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class PrinterController : ControllerBase
+public class PrinterController(IPrinterService printerService) : ControllerBase
 {
-    private readonly IPrinterService _printerService;
-
-    public PrinterController(IPrinterService printerService)
-    {
-        _printerService = printerService;
-    }
-
     [HttpGet("discover")]
     public async Task<IActionResult> Discover([FromQuery] PrinterConnectionType connectionType, [FromQuery] List<string>? subnets)
     {
-        var printers = await _printerService.GetPrinters(connectionType, subnets);
+        var printers = await printerService.GetPrinters(connectionType, subnets);
         return Ok(new PrinterResponse(printers));
     }
     
     [HttpGet("getPrinterInfo/{address}")]
     public async Task<IActionResult> GetPrinterInfo(string address, [FromQuery] PrinterConnectionType connectionType)
     {
-        var info = await _printerService.GetPrinterInfo(connectionType, address);
+        var info = await printerService.GetPrinterInfo(connectionType, address);
         return Ok(info);
     }
 
     [HttpPost("command/{address}")]
     public async Task<IActionResult> SendCommand(string address, [FromBody] PrinterCommandRequest request, [FromQuery] PrinterConnectionType connectionType)
     {
-        var response = await _printerService.SendCommand(connectionType, address, request.Command);
+        var response = await printerService.SendCommand(connectionType, address, request.Command);
         return Ok(new PrinterCommandResponse(response));
     }
 
     [HttpPost("file/{address}")]
-    public async Task<IActionResult> SendFile(string address, [FromForm] List<IFormFile> files, [FromForm] List<string> fileNames, [FromForm] List<string> memories, [FromQuery] PrinterConnectionType connectionType)
+    public async Task<IActionResult> SendFile(string address, [FromForm] SendFileRequest sendFileRequest, [FromQuery] PrinterConnectionType connectionType)
     {   
-        var fileBundle = new List<PrinterFile>();
+        var fileBundle = sendFileRequest.Files.Select((file, i) => new PrinterFile { FileName = sendFileRequest.FileNames[i], Memory = sendFileRequest.Memories[i], Stream = file.OpenReadStream() }).ToList();
 
-        for (int i = 0; i < files.Count; i++)
-        {
-            fileBundle.Add(new PrinterFile{ FileName = fileNames[i], Memory = Enum.Parse<PrinterMemory>(memories[i]), Stream = files[i].OpenReadStream()});
-        }
-
-        await _printerService.SendFiles(connectionType, address, fileBundle);
+        await printerService.SendFiles(connectionType, address, fileBundle);
         return Ok("Files send to printer");
     }
 }

@@ -1,4 +1,5 @@
 using Altec.Api.Domain.Printers;
+using Altec.Api.Domain.Printers.Parsing;
 using Altec.Api.Record.Printers;
 
 namespace Altec.Api.Test.Domain.printers;

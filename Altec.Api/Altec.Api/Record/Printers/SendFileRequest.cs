@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Altec.Api.Domain.Printers.Communication;
 
 namespace Altec.Api.Record.Printers;
 
@@ -11,7 +12,7 @@ public class SendFileRequest : IValidatableObject
     public List<string> FileNames { get; set; }
     
     [Required]
-    public List<string> Memories { get; set; }
+    public List<PrinterMemory> Memories { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
