@@ -116,12 +116,12 @@ public class NicelabelService : INiceLabelService
         return result;
     }
 
-    public async Task PrintVariableLabelAsync(string labelPath, List<Dictionary<string, string>> variables, int quantity = 1, string? printerName = null)
+    public async Task PrintVariableLabelAsync(string labelPath, List<Dictionary<string, string>> variables, int amount = 1, string? printerName = null)
     {
         var textParts = new Dictionary<string, string>
         {
             ["variables"] = JsonSerializer.Serialize(variables),
-            ["quantity"] = quantity.ToString()
+            ["amount"] = amount.ToString()
         };
         if (printerName != null)
             textParts["printerName"] = printerName;

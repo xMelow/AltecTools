@@ -23,7 +23,7 @@ public class TsplController(ITsplService tsplService) : ControllerBase
         return Ok(new TsplParseResponse(commands));
     }
 
-    [HttpPost("validate")]
+    [HttpPost("validate")] 
     public IActionResult Validate([FromBody] TsplRequest request)
     {
         var (IsValid, Error) = tsplService.Validate(request.Tspl);
