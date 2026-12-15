@@ -38,5 +38,5 @@ export type GeneratePdfRequest = {
     problem2: string | undefined,
     place: string,
     serienummer: string,
-    warrenty: string
+    warranty: string
 }

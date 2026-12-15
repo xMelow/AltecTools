@@ -6,7 +6,7 @@ public record RmaLabelData(
     string Company,
     string ContactPerson,
     string ContactPersonPrefix,
-    List<string> DontSendItems,
+    List<string>? DontSendItems,
     string? Overige,
     bool MultiplePrinters,
     string Model,

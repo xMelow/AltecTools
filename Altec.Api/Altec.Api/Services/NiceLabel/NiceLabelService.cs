@@ -116,12 +116,12 @@ public class NicelabelService : INiceLabelService
         return result;
     }
 
-    public async Task PrintVariableLabelAsync(string labelPath, List<Dictionary<string, string>> variables, int quantity = 1, string? printerName = null)
+    public async Task PrintVariableLabelAsync(string labelPath, List<Dictionary<string, string>> variables, int amount = 1, string? printerName = null)
     {
         var textParts = new Dictionary<string, string>
         {
             ["variables"] = JsonSerializer.Serialize(variables),
-            ["quantity"] = quantity.ToString()
+            ["amount"] = amount.ToString()
         };
         if (printerName != null)
             textParts["printerName"] = printerName;
@@ -140,10 +140,9 @@ public class NicelabelService : INiceLabelService
         using var response = await PostMultipartAsync(
             "/api/nicelabel/labelPreviewBatch", LabelPart.Single, [labelPath], textParts);
 
-        var result = await response.Content.ReadFromJsonAsync<List<byte[]>>();
-        if (result == null)
-            throw new InvalidOperationException("Failed to deserialize label preview response");
-
+        var result = await response.Content.ReadFromJsonAsync<List<byte[]>>() 
+            ?? throw new InvalidOperationException("Failed to deserialize label preview response");
+            
         return result;
     }
 

@@ -251,7 +251,7 @@ public class AutomationService : IAutomationService
             ["overige"] = string.IsNullOrEmpty(data.Overige) ? "False" : "True"
         };
 
-        foreach (var item in data.DontSendItems)
+        foreach (var item in data.DontSendItems ?? [])
         {
             var labelVariable = item is "Inkt folie" or "Inkt cartridge" ? "Inktlint" : item;
             labelVariables[labelVariable] = "True";

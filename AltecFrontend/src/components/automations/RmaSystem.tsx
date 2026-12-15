@@ -117,7 +117,7 @@ export default function RmaSystem() {
     const [multiplePrinters, setMultiplePrinters] = useState<boolean>(false)
     const [model, setModel] = useState<string>("ATP-300PRO")
     const [serienummer, setSerienummer] = useState<string>("")
-    const [warrenty, setWarrenty] = useState<string>("Warranty")
+    const [warranty, setWarranty] = useState<string>("Warranty")
     const [problem1, setProblem1] = useState<string>("")
     const [problem2, setProblem2] = useState<string>("")
     const [overige, setOverige] = useState<string>("")
@@ -152,7 +152,7 @@ export default function RmaSystem() {
             problem2: problem2,
             place: place,
             serienummer: serienummer,
-            warrenty: warrenty
+            warranty: warranty
         }))
     }
 
@@ -313,10 +313,10 @@ export default function RmaSystem() {
                 <p className={labelStyling}>Warrenty</p>
                 <select
                     className={`${elementStyling} mr-2`}
-                    name="warrenty"
-                    id="warrenty"
-                    value={warrenty}
-                    onChange={(e) => setWarrenty(e.target.value) }
+                    name="warranty"
+                    id="warranty"
+                    value={warranty}
+                    onChange={(e) => setWarranty(e.target.value) }
                 >
                     <option value="Warranty">Warranty</option>
                     <option value="Out of warranty">Out of warranty</option>

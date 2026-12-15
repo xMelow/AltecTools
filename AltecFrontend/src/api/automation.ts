@@ -112,7 +112,7 @@ export async function generatePdf(body: GeneratePdfRequest): Promise<string> {
     formData.append('problem2', body.problem2 ?? "")
     formData.append('place', body.place)
     formData.append('serieNumber', body.serienummer)
-    formData.append('warrenty', body.warrenty)
+    formData.append('warranty', body.warranty)
 
     const res = await fetch(`/api/automation/generatePdf`, {
         method: 'POST',
