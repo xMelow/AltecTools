@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 using Altec.Api.Domain.Printers.Communication;
+using Altec.Api.Exceptions;
 
 namespace Altec.Api.Domain.Printers.Connections;
 
@@ -12,10 +13,31 @@ public class WifiConnector : IPrinterConnection, IDisposable
     
     public WifiConnector(string address)
     {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         _client = new TcpClient();
-        _client.ConnectAsync(address, PrinterPort, cts.Token).GetAwaiter().GetResult();
+
+        ConnectToPrinter(address);
+
         _stream = _client.GetStream();
+    }
+
+    private void ConnectToPrinter(string address)
+    {
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+        try
+        {
+            _client.ConnectAsync(address, PrinterPort, cts.Token).GetAwaiter().GetResult();
+        }
+        catch (SocketException ex)
+        {
+            _client.Dispose();
+            throw new UpstreamPrinterUnreachableException(address, ex);
+        }
+        catch (OperationCanceledException ex) when (cts.Token.IsCancellationRequested)
+        {
+            _client.Dispose();
+            throw new UpstreamPrinterTimeoutException(address, ex);
+        }
     }
 
     public async Task<string> Read(string? terminator = null)
