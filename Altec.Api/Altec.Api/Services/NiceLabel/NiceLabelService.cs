@@ -140,10 +140,9 @@ public class NicelabelService : INiceLabelService
         using var response = await PostMultipartAsync(
             "/api/nicelabel/labelPreviewBatch", LabelPart.Single, [labelPath], textParts);
 
-        var result = await response.Content.ReadFromJsonAsync<List<byte[]>>();
-        if (result == null)
-            throw new InvalidOperationException("Failed to deserialize label preview response");
-
+        var result = await response.Content.ReadFromJsonAsync<List<byte[]>>() 
+            ?? throw new InvalidOperationException("Failed to deserialize label preview response");
+            
         return result;
     }
 
