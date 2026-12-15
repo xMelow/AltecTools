@@ -13,16 +13,17 @@ public class WifiConnector : IPrinterConnection, IDisposable
     
     public WifiConnector(string address)
     {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         _client = new TcpClient();
 
-        ConnectToStream(address, cts);
+        ConnectToPrinter(address);
 
         _stream = _client.GetStream();
     }
 
-    private void ConnectToStream(string address, CancellationTokenSource cts)
+    private void ConnectToPrinter(string address)
     {
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
         try
         {
             _client.ConnectAsync(address, PrinterPort, cts.Token).GetAwaiter().GetResult();

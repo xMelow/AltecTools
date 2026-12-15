@@ -48,6 +48,18 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Title = "External API Unavailable";
                 problemDetails.Detail = "NiceLabel API unavailable.";
                 break;
+
+            case UpstreamPrinterUnreachableException:
+                problemDetails.Status = (int) HttpStatusCode.ServiceUnavailable;
+                problemDetails.Title = "Printer Unavailable";
+                problemDetails.Detail = "Printer is unreachable.";
+                break;
+            case UpstreamPrinterTimeoutException:
+                problemDetails.Status = (int) HttpStatusCode.GatewayTimeout;    
+                problemDetails.Title = "Printer Timeout";
+                problemDetails.Detail = "Printer timeout reached try again.";
+                break;
+
             case TsplRenderException tsplRender:
                 problemDetails.Status = (int) HttpStatusCode.UnprocessableContent;
                 problemDetails.Title = "Unable to parse TSPL";
