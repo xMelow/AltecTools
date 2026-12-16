@@ -1,4 +1,5 @@
-﻿using Altec.Api.Exceptions;
+﻿using System.Collections;
+using Altec.Api.Exceptions;
 using Altec.Api.Records;
 using SkiaSharp;
 using ZXing;
@@ -14,6 +15,8 @@ public class TsplRender
     private const double PrinterDpi = 300.0;
 
     private static readonly SKTypeface LabelTypeface = SKTypeface.FromFile("./Resource/Fonts/RobotoCondensed-Variable.ttf") ?? SKTypeface.Default;
+
+    private static bool IsCausedByInvalidTspl(Exception ex) => ex is InvalidInputException || ex is ArgumentException || ex is System.FormatException || ex is OverflowException;
 
     public (byte[], float, float) Render(IReadOnlyList<TsplDrawCommand> commands, bool showBlockOutline, Dictionary<string, string> images)
     {
@@ -36,7 +39,7 @@ public class TsplRender
             previewWdith = widthMm;
             previewHeight = heightMm;
         }
-        catch (Exception ex) when (ex is System.FormatException || ex is ArgumentException)
+        catch (Exception ex) when (IsCausedByInvalidTspl(ex))
         {
             throw new TsplRenderException(sizeCommand.LineNumber, ex);
         }
@@ -62,7 +65,7 @@ public class TsplRender
             {
                 RotateBitMap(directionCommand, canvas, width, height);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (IsCausedByInvalidTspl(ex))
             {
                 throw new TsplRenderException(directionCommand.LineNumber, ex);
             }
@@ -100,7 +103,7 @@ public class TsplRender
                         break;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (IsCausedByInvalidTspl(ex))
             {
                 throw new TsplRenderException(command.LineNumber, ex);
             }
