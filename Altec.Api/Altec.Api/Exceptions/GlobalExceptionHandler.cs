@@ -4,24 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Altec.Api.Exceptions;
 
-public class GlobalExceptionHandler : IExceptionHandler
+public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
-    private readonly ILogger<GlobalExceptionHandler> _logger;
-
-    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
-    {
-        _logger = logger;
-    }
+    private readonly ILogger<GlobalExceptionHandler> _logger = logger;
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        _logger.LogError(
-            exception,
-            "An unhandled exception occured during request {TraceId}: {Message}",
-            httpContext.TraceIdentifier,
-            exception.Message
-        );
-
         var problemDetails = new ProblemDetails
         {
             Status = (int) HttpStatusCode.InternalServerError,
@@ -72,6 +60,17 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Detail = exception.Message;
                 break;
         }
+
+        var logLevel = problemDetails.Status >= 500 ? LogLevel.Error : LogLevel.Warning;
+        var exceptionToLog = logLevel == LogLevel.Error ? exception : null; 
+
+        _logger.Log(
+            logLevel,
+            exceptionToLog,
+            "An unhandled excepton occured during request {TraceId}: {Message}", 
+            httpContext.TraceIdentifier, 
+            exception.Message
+        );
         
         httpContext.Response.StatusCode = (int) problemDetails.Status;
         await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
