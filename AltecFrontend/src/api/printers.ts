@@ -1,4 +1,5 @@
 import { PrinterRequest, PrinterResponse, PrinterSettings, CommandResponse, PrinterConnectionType, PrinterFile } from "../types/printer"
+import { throwApiError } from "./apiError"
 
 export async function getPrinters(data: PrinterRequest): Promise<PrinterResponse> {
     const params = new URLSearchParams()
@@ -11,7 +12,7 @@ export async function getPrinters(data: PrinterRequest): Promise<PrinterResponse
         method: "GET",
     })
 
-    if (!res.ok) throw new Error("Failed to fetch printers")
+    if (!res.ok) await throwApiError(res, "Failed to fetch printers")
 
     return await res.json()
 }
@@ -22,7 +23,7 @@ export async function getPrinterSettings(address: string, printerConnectionType:
 
     const res = await fetch(`/api/printer/getPrinterInfo/${encodeURIComponent(address)}?${params}`)
 
-    if (!res.ok) throw new Error("Failed to fetch printer settings")
+    if (!res.ok) await throwApiError(res, "Failed to fetch printer settings")
 
     return await res.json()
 }
@@ -37,7 +38,7 @@ export async function sendPrinterCommand(address: string, command: string, print
         body: JSON.stringify({ command }),
     })
 
-    if (!res.ok) throw new Error("Failed to send command")
+    if (!res.ok) await throwApiError(res, "Failed to send command")
         
     return await res.json()
 }
@@ -58,6 +59,6 @@ export async function sendPrinterFile(address: string, entries: PrinterFile[], p
         body: formData,
     })
 
-    if (!res.ok) throw new Error("Failed to send file")
+    if (!res.ok) await throwApiError(res, "Failed to send file")
     return await res.text()
 }

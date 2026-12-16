@@ -1,4 +1,5 @@
 import { GeneratePdfRequest, QlickPrintRequest, SdCardRequest, SerialNumberRequest, TestRoomRequest } from "../types/automation";
+import { throwApiError } from "./apiError"
 
 export async function printSerialNumbers(body: SerialNumberRequest): Promise<string> {
     const formData = new FormData()
@@ -10,7 +11,7 @@ export async function printSerialNumbers(body: SerialNumberRequest): Promise<str
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to print serial numbers labels")
+    if (!res.ok) await throwApiError(res, "Failed to print serial numbers labels")
 
     return await res.text()
 }
@@ -25,7 +26,7 @@ export async function previewSerialNumbers(body: SerialNumberRequest): Promise<s
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to get serial numbers label preview")
+    if (!res.ok) await throwApiError(res, "Failed to get serial numbers label preview")
 
     return await res.json()
 }
@@ -41,7 +42,7 @@ export async function printSdCard(body: SdCardRequest): Promise<string> {
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to print SD card label")
+    if (!res.ok) await throwApiError(res, "Failed to print SD card label")
 
     return await res.text()
 }
@@ -56,7 +57,7 @@ export async function previewSdCardLabel(body: SdCardRequest): Promise<string> {
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to get SD Card preview")
+    if (!res.ok) await throwApiError(res, "Failed to get SD Card preview")
 
     const data = await res.json()
 
@@ -77,7 +78,7 @@ export async function printTestRoom(body: TestRoomRequest): Promise<string> {
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to print test room label")
+    if (!res.ok) await throwApiError(res, "Failed to print test room label")
 
     return await res.text()
 }
@@ -91,7 +92,7 @@ export async function printQlickPrintLicensie(body: QlickPrintRequest): Promise<
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to print QlickPrint licensies")
+    if (!res.ok) await throwApiError(res, "Failed to print QlickPrint licensies")
 
     return await res.text()
 }
@@ -119,7 +120,7 @@ export async function generatePdf(body: GeneratePdfRequest): Promise<string> {
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to print generate PDF file.")
+    if (!res.ok) await throwApiError(res, "Failed to print generate PDF file.")
 
     return await res.text()
 }
