@@ -1,10 +1,11 @@
 import { NiceLabelLabel, NiceLabelPreview } from "../types/nicelabel"
 import { Printer } from "../types/printer"
+import { throwApiError } from "./apiError"
 
 export async function getPrintersList(): Promise<Printer[]> {
     const res = await fetch(`/api/nicelabel/printers`)
 
-    if (!res.ok) throw new Error("Failed to get printers")
+    if (!res.ok) await throwApiError(res, "Failed to fetch printers")
 
     const data = await res.json()
     return data
@@ -19,7 +20,7 @@ export async function getNiceLabelLabelDetails(file: File): Promise<NiceLabelLab
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to get label details")
+    if (!res.ok) await throwApiError(res, "Failed to get label details")
 
     const data = await res.json()
     return data
@@ -36,7 +37,7 @@ export async function getLabelPreview(data: NiceLabelPreview): Promise<string> {
         body: formData
     })
 
-    if (!res.ok) throw new Error("Failed to get label preview")
+    if (!res.ok) await throwApiError(res, "Failed to get label preview")
 
     const result = await res.json()
     return result
