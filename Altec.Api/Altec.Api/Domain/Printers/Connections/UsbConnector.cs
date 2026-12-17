@@ -2,6 +2,8 @@ using System.Text;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using Altec.Api.Domain.Printers.Communication;
+using System.ComponentModel;
+using Altec.Api.Exceptions;
 
 namespace Altec.Api.Domain.Printers.Connections;
 
@@ -40,7 +42,10 @@ public class UsbConnector : IDisposable, IPrinterConnection
             IntPtr.Zero);
 
         if (_handle.IsInvalid)
-            throw new IOException($"Could not open USB device at {devicePath} (error {Marshal.GetLastWin32Error()})");
+        {
+            var windowsError = new Win32Exception(Marshal.GetLastWin32Error());
+            throw new UpstreamPrinterUnreachableException(devicePath, windowsError);
+        } 
 
         _stream = new FileStream(_handle, FileAccess.ReadWrite, bufferSize: 4096, isAsync: true);
     }
