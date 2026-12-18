@@ -29,9 +29,14 @@ public class UsbConnector : IDisposable, IPrinterConnection
     private const uint FILE_FLAG_OVERLAPPED = 0x40000000;
     private readonly SafeFileHandle _handle;
     private readonly FileStream _stream;
+    private readonly string _devicePath;
+    private static readonly TimeSpan TaskTimeout;
+    private static readonly TimeSpan ActionTimeout;
 
     public UsbConnector(string devicePath)
     {
+        _devicePath = devicePath;
+
         _handle = CreateFile(
             devicePath,
             GENERIC_READ | GENERIC_WRITE,
@@ -45,7 +50,7 @@ public class UsbConnector : IDisposable, IPrinterConnection
         {
             var windowsError = new Win32Exception(Marshal.GetLastWin32Error());
             throw new UpstreamPrinterUnreachableException(devicePath, windowsError);
-        } 
+        }
 
         _stream = new FileStream(_handle, FileAccess.ReadWrite, bufferSize: 4096, isAsync: true);
     }
@@ -71,7 +76,7 @@ public class UsbConnector : IDisposable, IPrinterConnection
             else
             {
                 if (terminator != null)
-                    throw new InvalidDataException("Printer didn't respond in time.");
+                    throw new UpstreamPrinterTimeoutException(_devicePath, new TimeoutException("Timeout trying to read printer data after 1 sec"));
 
                return sb.ToString();
             }
