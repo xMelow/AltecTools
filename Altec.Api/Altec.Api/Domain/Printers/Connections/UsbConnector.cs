@@ -30,8 +30,8 @@ public class UsbConnector : IDisposable, IPrinterConnection
     private readonly SafeFileHandle _handle;
     private readonly FileStream _stream;
     private readonly string _devicePath;
-    private static readonly TimeSpan TaskTimeout;
-    private static readonly TimeSpan ActionTimeout;
+    private static readonly TimeSpan TimeoutForOperation = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan TimeoutForNextByte = TimeSpan.FromSeconds(1);
 
     public UsbConnector(string devicePath)
     {
@@ -57,53 +57,65 @@ public class UsbConnector : IDisposable, IPrinterConnection
 
     public async Task<string> Read(string? terminator = null)
     {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var sb = new StringBuilder();
-
-        while (terminator == null || !sb.ToString().EndsWith(terminator))
+        using var cts = new CancellationTokenSource(TimeoutForOperation);
+        try
         {
-            var buffer = new byte[4096];
-            var readTask = _stream.ReadAsync(buffer, cts.Token).AsTask();
-            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(1), cts.Token);
-            var completed = await Task.WhenAny(readTask, timeoutTask);
+            var sb = new StringBuilder();
 
-            if (completed == readTask)
+            while (terminator == null || !sb.ToString().EndsWith(terminator))
             {
-                var bytesRead = await readTask;
-                var result = Encoding.ASCII.GetString(buffer, 0, bytesRead);
-                sb.Append(result);
-            }
-            else
-            {
-                if (terminator != null)
-                    throw new UpstreamPrinterTimeoutException(_devicePath, new TimeoutException("Timeout trying to read printer data after 1 sec"));
+                var buffer = new byte[4096];
+                var readTask = _stream.ReadAsync(buffer, cts.Token).AsTask();
+                var timeoutTask = Task.Delay(TimeoutForNextByte, cts.Token);
+                var completed = await Task.WhenAny(readTask, timeoutTask);
 
-               return sb.ToString();
+                if (completed == readTask)
+                {
+                    var bytesRead = await readTask;
+                    var result = Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                    sb.Append(result);
+                }
+                else
+                {
+                    if (terminator != null)
+                        throw new UpstreamPrinterTimeoutException(_devicePath, new TimeoutException($"Timeout trying to read next printer byte after {TimeoutForNextByte.TotalSeconds} sec"));
+
+                return sb.ToString();
+                }
             }
+            return sb.ToString();
         }
-
-        return sb.ToString();
+        catch(OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            throw new UpstreamPrinterTimeoutException(_devicePath, new TimeoutException($"Timeout trying to read printer data after {TimeoutForOperation.TotalSeconds} sec"));
+        }
     }
 
     public async Task Send(string command) 
     {
+        using var cts = new CancellationTokenSource(TimeoutForOperation);
+
         try
         {
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             var data = Encoding.ASCII.GetBytes(command + "\r\n");
             await _stream.WriteAsync(data, cts.Token);
         }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            throw new UpstreamPrinterTimeoutException(_devicePath, new TimeoutException($"Timeout trying to send printer command after {TimeoutForOperation.TotalSeconds} sec"));
+        }
         catch (IOException ex)
         {
-            throw new IOException("Unable to send command using USB", ex);
+            throw new UpstreamPrinterUnreachableException(_devicePath, ex);
         }
     }
 
     public async Task SendFiles(IEnumerable<PrinterFile> files)
     {
+        using var cts = new CancellationTokenSource(TimeoutForOperation);
+
         try
         {
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             foreach (var file in files)
             {
                 var memPrefix = file.Memory switch 
@@ -136,9 +148,13 @@ public class UsbConnector : IDisposable, IPrinterConnection
 
             await _stream.FlushAsync(cts.Token);
         }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            throw new UpstreamPrinterTimeoutException(_devicePath, new TimeoutException($"Timeout trying to send printer files after {TimeoutForOperation.TotalSeconds} sec"));
+        }
         catch (IOException ex)
         {
-            throw new IOException("Unable to send files to printer via USB.", ex);
+            throw new UpstreamPrinterUnreachableException(_devicePath, ex);
         }
     }
     
